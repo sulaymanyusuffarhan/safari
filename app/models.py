@@ -178,6 +178,10 @@ class Employee(Base, TimestampMixin):
     )
     hire_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     employment_status: Mapped[str] = mapped_column(String(40), default="active")  # active, leave, retired, etc.
+    home_address: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    current_location: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    latitude: Mapped[Optional[float]] = mapped_column(Numeric(10, 7), nullable=True)
+    longitude: Mapped[Optional[float]] = mapped_column(Numeric(10, 7), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     full_name_property = None  # placeholder, see @property below
