@@ -202,16 +202,22 @@ def seed_demo_data(db):
 
     # Employees
     emps = [
-        ("EMP-0001", "Grace", "Mwakipesile", "grace.mwakipesile@tbc.go.tz", "DC"),
-        ("EMP-0002", "John", "Kamau", "john.kamau@tbc.go.tz", "NCA"),
-        ("EMP-0003", "Fatuma", "Juma", "fatuma.juma@tbc.go.tz", "FIN"),
-        ("EMP-0004", "Peter", "Omondi", "peter.omondi@tbc.go.tz", "TS"),
+        ("EMP-0001", "Grace", "Mwakipesile", "grace.mwakipesile@tbc.go.tz", "DC",
+         "Mikocheni, Kinondoni, Dar es Salaam", "Mikocheni, Kinondoni, Dar es Salaam", -6.7723, 39.2665),
+        ("EMP-0002", "John", "Kamau", "john.kamau@tbc.go.tz", "NCA",
+         "Mbezi Beach, Kinondoni, Dar es Salaam", "Mbezi Beach, Kinondoni, Dar es Salaam", -6.7512, 39.1762),
+        ("EMP-0003", "Fatuma", "Juma", "fatuma.juma@tbc.go.tz", "FIN",
+         "Sinza, Kinondoni, Dar es Salaam", "Sinza, Kinondoni, Dar es Salaam", -6.7773, 39.2288),
+        ("EMP-0004", "Peter", "Omondi", "peter.omondi@tbc.go.tz", "TS",
+         "Kariakoo, Ilala, Dar es Salaam", "Kariakoo, Ilala, Dar es Salaam", -6.8226, 39.2816),
     ]
     emp_objs = {}
-    for num, fn, ln, email, dir_code in emps:
+    for num, fn, ln, email, dir_code, home_addr, curr_loc, lat, lng in emps:
         d = db.query(Directorate).filter_by(code=dir_code).first()
         e = Employee(employee_number=num, first_name=fn, last_name=ln, email=email,
-                     directorate_id=d.id if d else None, is_active=True)
+                     directorate_id=d.id if d else None, is_active=True,
+                     home_address=home_addr, current_location=curr_loc,
+                     latitude=lat, longitude=lng)
         db.add(e); db.flush()
         emp_objs[num] = e
 
@@ -232,7 +238,7 @@ def seed_demo_data(db):
         veh_objs[reg] = v
 
     # Drivers
-    for i, (num, fn, ln, email, _) in enumerate(emps[:2]):
+    for i, (num, fn, ln, email, *_rest) in enumerate(emps[:2]):
         e = emp_objs[num]
         d = Driver(employee_id=e.id, licence_number=f"DL-{1000+i}", licence_category="C",
                    availability="available", is_active=True)
