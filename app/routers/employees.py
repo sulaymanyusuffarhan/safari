@@ -58,6 +58,10 @@ def create_employee(
     directorate_id: int = Form(None),
     department_id: int = Form(None),
     section_id: int = Form(None),
+    home_address: str = Form(None),
+    current_location: str = Form(None),
+    latitude: str = Form(None),
+    longitude: str = Form(None),
     user=Depends(get_current_user),
     db: Session = Depends(get_db),
     _=Depends(TO_ADMIN),
@@ -65,7 +69,11 @@ def create_employee(
     emp = Employee(
         employee_number=employee_number, first_name=first_name, last_name=last_name,
         email=email, phone=phone, directorate_id=directorate_id,
-        department_id=department_id, section_id=section_id, is_active=True,
+        department_id=department_id, section_id=section_id,
+        home_address=home_address, current_location=current_location,
+        latitude=float(latitude) if latitude else None,
+        longitude=float(longitude) if longitude else None,
+        is_active=True,
     )
     db.add(emp)
     db.commit()
@@ -104,6 +112,10 @@ def update_employee(
     directorate_id: int = Form(None),
     department_id: int = Form(None),
     section_id: int = Form(None),
+    home_address: str = Form(None),
+    current_location: str = Form(None),
+    latitude: str = Form(None),
+    longitude: str = Form(None),
     is_active: str = Form("true"),
     user=Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -119,6 +131,10 @@ def update_employee(
     emp.directorate_id = directorate_id
     emp.department_id = department_id
     emp.section_id = section_id
+    emp.home_address = home_address
+    emp.current_location = current_location
+    emp.latitude = float(latitude) if latitude else None
+    emp.longitude = float(longitude) if longitude else None
     emp.is_active = (is_active == "true")
     db.commit()
     audit_log(db, "update", "employees", record_id=emp.id, user=user,

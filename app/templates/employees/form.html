@@ -30,6 +30,26 @@
           <input name="phone" value="{{ employee.phone if employee else '' }}"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-tbc-blue focus:outline-none">
         </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Home address</label>
+          <input name="home_address" value="{{ employee.home_address if employee else '' }}"
+            placeholder="e.g. Mikocheni, Kinondoni, Dar es Salaam"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-tbc-blue focus:outline-none">
+        </div>
+        <div class="md:col-span-2">
+          <label class="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+            Current location
+            <button type="button" id="useCurrentLocation" class="px-2 py-1 text-xs text-tbc-blue hover:bg-tbc-blue/10 rounded">
+              <i class="fas fa-crosshairs"></i> Use current location
+            </button>
+          </label>
+          <input name="current_location" id="current_location" value="{{ employee.current_location if employee else '' }}"
+            placeholder="Current location (auto-detected or manual)"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-tbc-blue focus:outline-none">
+          <input type="hidden" name="latitude" id="latitude" value="{{ employee.latitude if employee else '' }}">
+          <input type="hidden" name="longitude" id="longitude" value="{{ employee.longitude if employee else '' }}">
+          <p class="text-xs text-gray-500 mt-1">Browser will ask for location permission. Location is stored only for transport planning.</p>
+        </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Directorate</label>
           <select name="directorate_id" id="directorate_id"
@@ -78,4 +98,43 @@
     </form>
   </div>
 </div>
+
+<script>
+  document.getElementById('useCurrentLocation')?.addEventListener('click', function() {
+    const btn = this;
+    const locInput = document.getElementById('current_location');
+    const latInput = document.getElementById('latitude');
+    const lngInput = document.getElementById('longitude');
+
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser');
+      return;
+    }
+
+    btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Getting location...';
+    btn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      function(position) {
+        const lat = position.coords.latitude.toFixed(6);
+        const lng = position.coords.longitude.toFixed(6);
+        latInput.value = lat;
+        lngInput.value = lng;
+        locInput.value = `Lat: ${lat}, Lng: ${lng}`;
+        btn.innerHTML = '<i class="fas fa-crosshairs"></i> Use current location';
+        btn.disabled = false;
+      },
+      function(error) {
+        btn.innerHTML = '<i class="fas fa-crosshairs"></i> Use current location';
+        btn.disabled = false;
+        if (error.code === error.PERMISSION_DENIED) {
+          alert('Location access denied. You can enter the address manually.');
+        } else {
+          alert('Unable to retrieve your location. Please enter manually.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+</script>
 {% endblock %}
