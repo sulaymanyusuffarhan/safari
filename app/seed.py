@@ -238,7 +238,7 @@ def seed_demo_data(db):
         veh_objs[reg] = v
 
     # Drivers
-    for i, (num, fn, ln, email, _) in enumerate(emps[:2]):
+    for i, (num, fn, ln, email, *_rest) in enumerate(emps[:2]):
         e = emp_objs[num]
         d = Driver(employee_id=e.id, licence_number=f"DL-{1000+i}", licence_category="C",
                    availability="available", is_active=True)
